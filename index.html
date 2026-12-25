@@ -351,7 +351,52 @@ footer {
 
     <input type="range" id="rotation"
       min="-180" max="180" value="0">
+<div style="background:#E0FFB4; padding:18px;
+            border-radius:12px; margin:20px 0;">
 
+  <h2>Journal Prompt ♡</h2>
+
+  <p id="journalPrompt">Need inspiration?</p>
+
+  <button onclick="newJournalPrompt()">
+    Generate new prompt
+  </button>
+
+</div>
+
+<script>
+function newJournalPrompt() {
+  const prompts = [
+    "Create a spread using only your favorite color.",
+    "Document everything you ate today.",
+    "Make a collage of your favorite snacks.",
+    "Collect little memories from an ordinary day.",
+    "Create a spread inspired by your childhood.",
+    "Make a page using only receipts.",
+    "Create a monochrome junk journal spread.",
+    "Document your latest coffee shop visit.",
+    "Make a collage of things that make you happy.",
+    "Create a spread about your favorite person.",
+    "Turn grocery packaging into a work of art.",
+    "Make a spread inspired by your favorite movie.",
+    "Collect scraps from your weekend adventures.",
+    "Create a page about your comfort food.",
+    "Make a collage without using scissors.",
+    "Journal about a place you want to revisit.",
+    "Create a spread using only pink scraps.",
+    "Collect memories from this month.",
+    "Make a page about your current favorites.",
+    "Create a spread using things you almost threw away."
+  ];
+
+  const random = Math.floor(Math.random() * prompts.length);
+
+  document.getElementById("journalPrompt").textContent =
+    prompts[random];
+}
+
+newJournalPrompt();
+</script>
     <div class="tip">
       <strong>Composition guide</strong>
       <p>
