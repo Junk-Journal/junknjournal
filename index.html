@@ -1,1 +1,1105 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junk & Journal</title>
+
+<style>
+:root {
+  --lavender: #BFA2DB;
+  --green-tea: #E0FFB4;
+  --purple: #71538e;
+  --ink: #382649;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5eff9;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: var(--lavender);
+  padding: 22px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+h1, h2, h3 {
+  font-family: "Times New Roman", serif;
+}
+
+.hero {
+  margin: 25px 3%;
+  padding: 25px;
+  background: var(--green-tea);
+  border-radius: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 4vw, 48px);
+  margin: 0 0 10px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 250px;
+  gap: 18px;
+  padding: 0 3% 30px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #ded2e7;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+button, select {
+  font: inherit;
+}
+
+button {
+  background: var(--purple);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(0.94);
+}
+
+.donate {
+  background: var(--green-tea);
+  color: var(--ink);
+  font-weight: bold;
+}
+
+.upload {
+  display: block;
+  padding: 30px 12px;
+  background: #f2e5ff;
+  border: 2px dashed var(--lavender);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+label {
+  display: block;
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--purple);
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+#scraps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.scrap {
+  position: relative;
+  padding: 5px;
+  background-color: white;
+  background-image: conic-gradient(
+    #e8deef 25%,
+    transparent 0 50%,
+    #e8deef 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
+  border: 1px solid #ded2e7;
+  border-radius: 8px;
+}
+
+.scrap img {
+  width: 100%;
+  height: 90px;
+  object-fit: contain;
+}
+
+.remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 3px 8px;
+  background: white;
+  color: #382649;
+}
+
+.journal {
+  background: #e3d4ed;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.journal h2 {
+  padding: 15px;
+  margin: 0;
+}
+
+.canvas-area {
+  background: #d6c7b5;
+  padding: 15px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  padding: 15px;
+  background: #faf5ff;
+}
+
+.actions button {
+  flex: 1;
+}
+
+select {
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 12px;
+  border: 1px solid var(--lavender);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+}
+
+.tip {
+  background: var(--green-tea);
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+dialog {
+  border: none;
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  max-width: 95%;
+  color: var(--ink);
+}
+
+dialog img {
+  width: 240px;
+  max-width: 100%;
+}
+
+dialog::backdrop {
+  background: #38264988;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  font-size: 14px;
+}
+
+@media (max-width: 950px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✂ JUNK & JOURNAL</div>
+  <button class="donate" onclick="donation.showModal()">
+    ♡ Donate
+  </button>
+</header>
+
+<section class="hero">
+  <h1>LITTLE SCRAPS, BIG MEMORIES.</h1>
+  <p>
+    Turn wrappers, tickets, receipts and everyday
+    treasures into your next junk journal spread.
+  </p>
+</section>
+
+<main class="workspace">
+
+  <aside class="panel">
+    <h2>YOUR SCRAPS</h2>
+
+    <label class="upload">
+      + Upload photos
+      <input type="file" id="upload"
+        accept="image/*" multiple hidden>
+    </label>
+
+    <label>
+      <input type="checkbox" id="removeBackground" checked>
+      Automatically remove backgrounds
+    </label>
+
+    <label>
+      <input type="checkbox" id="splitObjects" checked>
+      Separate multiple scraps
+    </label>
+
+    <label>
+      Background removal strength
+      <input type="range" id="strength"
+        min="20" max="100" value="45">
+    </label>
+
+    <p id="status">Upload your collected scraps.</p>
+
+    <div id="scraps"></div>
+
+    <button onclick="resetAll()" style="margin-top:15px">
+      Start fresh
+    </button>
+  </aside>
+
+  <section class="journal">
+    <h2>Your journal spread</h2>
+
+    <div class="canvas-area">
+      <canvas id="journalCanvas"
+        width="1400" height="1000"></canvas>
+    </div>
+
+    <div class="actions">
+      <button onclick="generateComposition()">
+        Generate composition
+      </button>
+
+      <button onclick="downloadJournal()">
+        Download PNG
+      </button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>MAKE IT YOURS</h2>
+
+    <label>Layout style</label>
+
+    <select id="layoutStyle" onchange="generateComposition()">
+      <option value="maximalist">Maximalist collage</option>
+      <option value="color">Color story</option>
+      <option value="minimal">Memory collage</option>
+    </select>
+
+    <label>Paper color</label>
+
+    <select id="paperColor" onchange="drawJournal()">
+      <option value="#fff8e7">Cream</option>
+      <option value="#ffffff">White</option>
+      <option value="#d7bd95">Kraft paper</option>
+      <option value="#BFA2DB">Lavender</option>
+      <option value="#E0FFB4">Green tea</option>
+    </select>
+
+    <label>Paper pattern</label>
+
+    <select id="pattern" onchange="drawJournal()">
+      <option value="plain">Plain</option>
+      <option value="gingham">Gingham</option>
+      <option value="dots">Polka dots</option>
+    </select>
+
+    <label>Selected scrap size</label>
+
+    <input type="range" id="size"
+      min="30" max="200" value="100">
+
+    <label>Selected scrap rotation</label>
+
+    <input type="range" id="rotation"
+      min="-180" max="180" value="0">
+
+    <div class="tip">
+      <strong>Composition guide</strong>
+      <p>
+        Use large packaging as your base, bold logos
+        as focal points, and smaller scraps to fill gaps.
+      </p>
+    </div>
+  </aside>
+
+</main>
+
+<footer>
+  Made for the little things you couldn't throw away. ♡
+</footer>
+
+<dialog id="donation">
+  <h2>Support the creator ♡</h2>
+  <p>Scan the QR code to send a voluntary donation.</p>
+  <img src="qr.webp" alt="InstaPay donation QR">
+  <p>Please verify the recipient in your payment app.</p>
+  <button onclick="donation.close()">Close</button>
+</dialog>
+
+<script>
+
+const canvas = document.getElementById("journalCanvas");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let scraps = [];
+let composition = [];
+let selected = null;
+let dragging = false;
+let version = 0;
+
+function makeCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+function distance(a, b) {
+  return Math.hypot(
+    a[0] - b[0],
+    a[1] - b[1],
+    a[2] - b[2]
+  );
+}
+
+/* AUTOMATIC BACKGROUND REMOVAL */
+
+function cutOutObjects(source) {
+
+  const factor = Math.min(
+    1, 600 / Math.max(source.width, source.height)
+  );
+
+  const w = Math.max(1, Math.round(source.width * factor));
+  const h = Math.max(1, Math.round(source.height * factor));
+
+  const small = makeCanvas(w, h);
+  const sc = small.getContext("2d");
+
+  sc.drawImage(source, 0, 0, w, h);
+
+  const pixels = sc.getImageData(0, 0, w, h);
+  const data = pixels.data;
+
+  const edgeColors = [];
+  const threshold = Number($("strength").value);
+
+  function colorAt(i) {
+    return [
+      data[i * 4],
+      data[i * 4 + 1],
+      data[i * 4 + 2]
+    ];
+  }
+
+  // Learn background colors from the photo borders.
+
+  for (let x = 0; x < w; x += 10) {
+    edgeColors.push(colorAt(x));
+    edgeColors.push(colorAt((h - 1) * w + x));
+  }
+
+  for (let y = 0; y < h; y += 10) {
+    edgeColors.push(colorAt(y * w));
+    edgeColors.push(colorAt(y * w + w - 1));
+  }
+
+  const palette = [];
+
+  for (const color of edgeColors) {
+    const existing = palette.find(
+      p => distance(p.color, color) < 45
+    );
+
+    if (existing) {
+      existing.count++;
+    } else {
+      palette.push({ color, count: 1 });
+    }
+  }
+
+  palette.sort((a, b) => b.count - a.count);
+
+  const backgrounds = palette.slice(0, 5);
+  const visited = new Uint8Array(w * h);
+  const queue = [];
+
+  function backgroundLike(i) {
+    if (data[i * 4 + 3] < 20) return true;
+    return backgrounds.some(
+      p => distance(colorAt(i), p.color) < threshold
+    );
+  }
+
+  function enqueue(i) {
+    if (i >= 0 && i < w * h &&
+        !visited[i] && backgroundLike(i)) {
+      visited[i] = 1;
+      queue.push(i);
+    }
+  }
+
+  // Flood-fill the outside background without
+  // erasing matching colors inside printed labels.
+
+  for (let x = 0; x < w; x++) {
+    enqueue(x);
+    enqueue((h - 1) * w + x);
+  }
+
+  for (let y = 0; y < h; y++) {
+    enqueue(y * w);
+    enqueue(y * w + w - 1);
+  }
+
+  for (let head = 0; head < queue.length; head++) {
+    const i = queue[head];
+    const x = i % w;
+    const y = Math.floor(i / w);
+
+    if (x > 0) enqueue(i - 1);
+    if (x < w - 1) enqueue(i + 1);
+    if (y > 0) enqueue(i - w);
+    if (y < h - 1) enqueue(i + w);
+  }
+
+  // Preserve the original if separation is uncertain.
+
+  if (queue.length < w * h * 0.02 ||
+      queue.length > w * h * 0.98) {
+    return [source];
+  }
+
+  // Find individual foreground objects.
+
+  const seen = new Uint8Array(w * h);
+  const objects = [];
+
+  for (let i = 0; i < w * h; i++) {
+
+    if (visited[i] || seen[i]) continue;
+
+    const group = [i];
+    seen[i] = 1;
+
+    let minX = w, minY = h;
+    let maxX = 0, maxY = 0;
+
+    for (let head = 0; head < group.length; head++) {
+
+      const p = group[head];
+      const x = p % w;
+      const y = Math.floor(p / w);
+
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+
+      const neighbors = [];
+
+      if (x > 0) neighbors.push(p - 1);
+      if (x < w - 1) neighbors.push(p + 1);
+      if (y > 0) neighbors.push(p - w);
+      if (y < h - 1) neighbors.push(p + w);
+
+      for (const n of neighbors) {
+        if (!visited[n] && !seen[n]) {
+          seen[n] = 1;
+          group.push(n);
+        }
+      }
+    }
+
+    if (group.length > w * h * 0.002) {
+      objects.push({
+        group, minX, minY, maxX, maxY
+      });
+    }
+  }
+
+  if (!objects.length) return [source];
+
+  const groups = $("splitObjects").checked
+    ? objects
+    : [{
+        group: objects.flatMap(o => o.group),
+        minX: Math.min(...objects.map(o => o.minX)),
+        minY: Math.min(...objects.map(o => o.minY)),
+        maxX: Math.max(...objects.map(o => o.maxX)),
+        maxY: Math.max(...objects.map(o => o.maxY))
+      }];
+
+  return groups.map(object => {
+
+    const mask = makeCanvas(w, h);
+    const mc = mask.getContext("2d");
+    const md = mc.createImageData(w, h);
+
+    for (const i of object.group) {
+      md.data[i * 4 + 3] = 255;
+    }
+
+    mc.putImageData(md, 0, 0);
+
+    const bw = object.maxX - object.minX + 1;
+    const bh = object.maxY - object.minY + 1;
+
+    const out = makeCanvas(
+      Math.max(1, Math.round(bw / factor)),
+      Math.max(1, Math.round(bh / factor))
+    );
+
+    const oc = out.getContext("2d");
+
+    oc.drawImage(
+      source,
+      object.minX / factor,
+      object.minY / factor,
+      bw / factor,
+      bh / factor,
+      0, 0, out.width, out.height
+    );
+
+    oc.globalCompositeOperation = "destination-in";
+
+    oc.drawImage(
+      mask,
+      object.minX, object.minY,
+      bw, bh,
+      0, 0, out.width, out.height
+    );
+
+    oc.globalCompositeOperation = "source-over";
+
+    return out;
+  });
+}
+
+/* UPLOAD PHOTOS */
+
+$("upload").addEventListener("change", async event => {
+
+  $("status").textContent = "Removing backgrounds...";
+
+  for (const file of event.target.files) {
+
+    try {
+      const image = await createImageBitmap(file);
+
+      const ratio = Math.min(
+        1, 1800 / Math.max(image.width, image.height)
+      );
+
+      const source = makeCanvas(
+        Math.round(image.width * ratio),
+        Math.round(image.height * ratio)
+      );
+
+      source.getContext("2d").drawImage(
+        image, 0, 0, source.width, source.height
+      );
+
+      const results = $("removeBackground").checked
+        ? cutOutObjects(source)
+        : [source];
+
+      results.forEach(result => {
+
+        scraps.push({
+          id: Math.random().toString(36),
+          image: result,
+          color: dominantColor(result)
+        });
+
+      });
+
+      image.close();
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  event.target.value = "";
+
+  refreshScraps();
+  generateComposition();
+
+});
+
+/* COLOR ANALYSIS */
+
+function dominantColor(image) {
+
+  const c = makeCanvas(30, 30);
+  const q = c.getContext("2d");
+
+  q.drawImage(image, 0, 0, 30, 30);
+
+  const data = q.getImageData(0, 0, 30, 30).data;
+
+  let r = 0, g = 0, b = 0, n = 0;
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 100) continue;
+
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+    n++;
+  }
+
+  return [r / (n || 1), g / (n || 1), b / (n || 1)];
+}
+
+function colorHue(rgb) {
+
+  const [r, g, b] = rgb;
+
+  return Math.atan2(
+    Math.sqrt(3) * (g - b),
+    2 * r - g - b
+  );
+}
+
+function refreshScraps() {
+
+  $("scraps").innerHTML = "";
+
+  scraps.forEach(scrap => {
+
+    const element = document.createElement("div");
+    element.className = "scrap";
+
+    const image = document.createElement("img");
+    image.src = scrap.image.toDataURL();
+
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "×";
+
+    remove.onclick = () => {
+      scraps = scraps.filter(s => s.id !== scrap.id);
+      refreshScraps();
+      generateComposition();
+    };
+
+    element.append(image, remove);
+    $("scraps").appendChild(element);
+
+  });
+
+  $("status").textContent = `${scraps.length} scraps ready`;
+}
+
+/* SMART COLLAGE COMPOSITION */
+
+function overlap(a, b) {
+
+  return Math.max(
+    0,
+    Math.min(a.x + a.w / 2, b.x + b.w / 2) -
+    Math.max(a.x - a.w / 2, b.x - b.w / 2)
+  ) * Math.max(
+    0,
+    Math.min(a.y + a.h / 2, b.y + b.h / 2) -
+    Math.max(a.y - a.h / 2, b.y - b.h / 2)
+  );
+}
+
+function generateComposition() {
+
+  composition = [];
+  selected = null;
+  version++;
+
+  const style = $("layoutStyle").value;
+  const ordered = [...scraps];
+
+  if (style === "color") {
+    ordered.sort(
+      (a, b) => colorHue(a.color) - colorHue(b.color)
+    );
+  } else {
+    ordered.sort(
+      (a, b) =>
+        b.image.width * b.image.height -
+        a.image.width * a.image.height
+    );
+  }
+
+  const pages = [[], []];
+
+  ordered.forEach((scrap, index) => {
+
+    const page = style === "color"
+      ? index < Math.ceil(ordered.length / 2) ? 0 : 1
+      : index % 2;
+
+    pages[page].push(scrap);
+
+  });
+
+  pages.forEach((items, page) => {
+
+    const left = page === 0 ? 70 : 730;
+    const pageWidth = 600;
+    const pageHeight = 850;
+    const placed = [];
+
+    items.forEach((scrap, index) => {
+
+      const isHero = index === 0;
+
+      const factor = style === "minimal"
+        ? 0.75 : 1.18;
+
+      const targetArea = isHero
+        ? pageWidth * pageHeight * 0.30
+        : pageWidth * pageHeight *
+          factor / Math.max(items.length, 4);
+
+      const aspect = scrap.image.width / scrap.image.height;
+
+      let w = Math.sqrt(targetArea * aspect);
+      let h = w / aspect;
+
+      const limit = Math.min(
+        1, pageWidth * 0.9 / w,
+        pageHeight * 0.7 / h
+      );
+
+      w *= limit;
+      h *= limit;
+
+      let best = null;
+      let bestScore = -Infinity;
+
+      // Test possible positions, favoring useful
+      // overlap without covering existing focal points.
+
+      for (let gx = 0; gx <= 12; gx++) {
+        for (let gy = 0; gy <= 15; gy++) {
+
+          const candidate = {
+            scrap,
+            x: left + w / 2 +
+                (pageWidth - w) * gx / 12,
+            y: 70 + h / 2 +
+                (pageHeight - h) * gy / 15,
+            w,
+            h,
+            rotation: isHero ? -3 :
+              ((index + version) % 5 - 2) * 4,
+            scale: 1
+          };
+
+          let occupied = 0;
+          let protectedArea = 0;
+
+          for (const old of placed) {
+
+            occupied += overlap(candidate, old);
+
+            protectedArea += overlap(candidate, {
+              ...old,
+              w: old.w * 0.55,
+              h: old.h * 0.55
+            });
+
+          }
+
+          const coverage = occupied / (w * h);
+
+          const desiredOverlap =
+            style === "minimal" ? 0.02 : 0.16;
+
+          let score =
+            -Math.abs(coverage - desiredOverlap) * 2
+            -protectedArea / (w * h) * 5;
+
+          const tx = left + pageWidth *
+            (index % 2 === 0 ? 0.30 : 0.70);
+
+          const ty = 70 + pageHeight *
+            (((index + version) % 3) + 0.5) / 3;
+
+          score -= Math.hypot(
+            candidate.x - tx,
+            candidate.y - ty
+          ) / 1400;
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = candidate;
+          }
+        }
+      }
+
+      if (best) {
+        placed.push(best);
+        composition.push(best);
+      }
+
+    });
+  });
+
+  drawJournal();
+}
+
+/* REALISTIC JOURNAL RENDERING */
+
+function drawJournal() {
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+
+  ctx.shadowColor = "#392b2455";
+  ctx.shadowBlur = 25;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = "#755446";
+
+  ctx.beginPath();
+  ctx.roundRect(35, 30, 1330, 930, 18);
+  ctx.fill();
+
+  ctx.restore();
+
+  ctx.fillStyle = $("paperColor").value;
+
+  ctx.beginPath();
+  ctx.roundRect(50, 40, 1300, 900, 12);
+  ctx.fill();
+
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.roundRect(50, 40, 1300, 900, 12);
+  ctx.clip();
+
+  const pattern = $("pattern").value;
+
+  if (pattern === "gingham") {
+
+    ctx.fillStyle = "#9271b529";
+
+    for (let x = 50; x < 1350; x += 60) {
+      ctx.fillRect(x, 40, 30, 900);
+    }
+
+    for (let y = 40; y < 940; y += 60) {
+      ctx.fillRect(50, y, 1300, 30);
+    }
+
+  }
+
+  if (pattern === "dots") {
+
+    ctx.fillStyle = "#a783c533";
+
+    for (let x = 70; x < 1350; x += 40) {
+      for (let y = 60; y < 940; y += 40) {
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+  }
+
+  const fold = ctx.createLinearGradient(650, 0, 750, 0);
+
+  fold.addColorStop(0, "transparent");
+  fold.addColorStop(0.5, "#45372a55");
+  fold.addColorStop(1, "transparent");
+
+  ctx.fillStyle = fold;
+  ctx.fillRect(650, 40, 100, 900);
+
+  // Draw each transparent scrap with a paper-like shadow.
+
+  composition.forEach(item => {
+
+    ctx.save();
+
+    ctx.translate(item.x, item.y);
+    ctx.rotate(item.rotation * Math.PI / 180);
+    ctx.scale(item.scale, item.scale);
+
+    ctx.shadowColor = "#30281e55";
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 4;
+
+    ctx.drawImage(
+      item.scrap.image,
+      -item.w / 2,
+      -item.h / 2,
+      item.w,
+      item.h
+    );
+
+    ctx.restore();
+
+  });
+
+  ctx.restore();
+}
+
+/* DRAG, RESIZE AND ROTATE SCRAPS */
+
+function mousePosition(event) {
+
+  const bounds = canvas.getBoundingClientRect();
+
+  return {
+    x: (event.clientX - bounds.left)
+       * canvas.width / bounds.width,
+    y: (event.clientY - bounds.top)
+       * canvas.height / bounds.height
+  };
+}
+
+canvas.addEventListener("pointerdown", event => {
+
+  const p = mousePosition(event);
+
+  selected = [...composition].reverse().find(item => {
+
+    const angle = -item.rotation * Math.PI / 180;
+
+    const dx = p.x - item.x;
+    const dy = p.y - item.y;
+
+    const localX = dx * Math.cos(angle) -
+                   dy * Math.sin(angle);
+
+    const localY = dx * Math.sin(angle) +
+                   dy * Math.cos(angle);
+
+    return Math.abs(localX) < item.w * item.scale / 2 &&
+           Math.abs(localY) < item.h * item.scale / 2;
+
+  });
+
+  if (selected) {
+
+    dragging = true;
+    canvas.setPointerCapture(event.pointerId);
+
+    $("size").value = selected.scale * 100;
+    $("rotation").value = selected.rotation;
+
+  }
+});
+
+canvas.addEventListener("pointermove", event => {
+
+  if (!dragging || !selected) return;
+
+  const p = mousePosition(event);
+
+  selected.x = p.x;
+  selected.y = p.y;
+
+  drawJournal();
+
+});
+
+canvas.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
+$("size").oninput = event => {
+
+  if (!selected) return;
+
+  selected.scale = Number(event.target.value) / 100;
+
+  drawJournal();
+};
+
+$("rotation").oninput = event => {
+
+  if (!selected) return;
+
+  selected.rotation = Number(event.target.value);
+
+  drawJournal();
+};
+
+/* DOWNLOAD AND RESET */
+
+function downloadJournal() {
+
+  const link = document.createElement("a");
+
+  link.download = "junk-journal-inspiration.png";
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
+}
+
+function resetAll() {
+
+  scraps = [];
+  composition = [];
+  selected = null;
+
+  refreshScraps();
+  drawJournal();
+}
+
+drawJournal();
+
+</script>
+
+</body>
+</html>
